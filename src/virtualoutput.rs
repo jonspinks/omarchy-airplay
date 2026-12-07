@@ -130,6 +130,7 @@ pub enum VirtualOutputError {
 /// The `activeWorkspace` / `specialWorkspace` sub-object of a `monitors` row.
 #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
 pub struct WorkspaceRef {
+    #[serde(default)]
     pub id: i64,
     pub name: String,
 }
@@ -337,6 +338,7 @@ pub fn workspace_rule_eval(id: u32, name: &str) -> String {
 /// One row of `hyprctl workspaces -j`: the id, and the output showing it.
 #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
 pub struct Workspace {
+    #[serde(default)]
     pub id: i64,
     #[serde(default)]
     pub monitor: String,
@@ -2200,6 +2202,18 @@ echo ok
         // `default = true` is the part that makes the output adopt it on
         // arrival rather than merely prefer it later.
         assert!(workspace_rule_eval(9, "AIRPLAY-9").contains("default = true"));
+    }
+
+    #[test]
+    fn parse_tolerates_special_workspaces_without_an_id() {
+        // Hyprland 0.57 omits `id` on special workspaces (Omarchy's quick
+        // console, `special:qconsole`), in `workspaces -j` and in a monitor's
+        // `specialWorkspace`. That must not fail the whole parse.
+        let ws = r#"[{"id": 1, "name": "1", "monitor": "eDP-1"},
+                     {"type": "special", "name": "special:qconsole", "monitor": "eDP-1"}]"#;
+        assert_eq!(parse_workspaces(ws).unwrap().len(), 2);
+        let r: WorkspaceRef = serde_json::from_str(r#"{"name": ""}"#).unwrap();
+        assert_eq!(r.id, 0);
     }
 
     #[test]
