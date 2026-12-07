@@ -90,9 +90,10 @@ NOTES:
     --sps-zero-constraints zeroes the SPS constraint_set byte, turning the codec
     string avc1.640c2a into avc1.64002a. Try it if the TV renders black.
 
-    --extend creates a Hyprland headless output placed to the right of your
-    panel and mirrors THAT, so the TV is a second desktop rather than a copy of
-    your screen. Drag a window onto it, or move the mouse right off your panel.
+    --extend creates a Hyprland headless output and mirrors THAT, so the TV is
+    a second desktop rather than a copy of your screen. It goes where Hyprland
+    puts a new monitor (to the right of your panel) unless you have set a
+    position for its name. Drag a window onto it, or move the mouse onto it.
     Unlike a shared single window, a window on a real output keeps rendering when
     its workspace is hidden. The output is created at the receiver's own size so
     the desktop is encoded 1:1 with no scaling, and is removed again when the run
@@ -1826,8 +1827,8 @@ fn cmd_mirror(target: &str, rest: &[String]) -> anyhow::Result<()> {
             match airplay_rs::virtualoutput::VirtualOutput::create(name, size, fps) {
                 Ok(vo) => {
                     println!(
-                        "mirror: extend desktop {} up at {}x{}@{fps}, right of your panel — \
-                         drag a window onto it, or move the mouse right off the panel edge",
+                        "mirror: extend desktop {} up at {}x{}@{fps} — \
+                         drag a window onto it, or move the mouse off the panel edge onto it",
                         vo.name(),
                         vo.size().0,
                         vo.size().1

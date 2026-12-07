@@ -381,11 +381,15 @@ pub fn mode_string(size: (u32, u32), fps: u32) -> String {
     format!("{}x{}@{}", size.0, size.1, fps)
 }
 
-/// The Lua one-liner handed to `hyprctl eval`. Byte-identical to the probe's
-/// rendering at `probe.py:872-874`.
+/// The Lua one-liner handed to `hyprctl eval`. The probe's rendering at
+/// `probe.py:872-874` without its `position = "auto-right"`: `hl.monitor`
+/// updates the output's existing rule, so leaving the position out keeps one
+/// the user has set for this output (Omarchy re-applies saved monitor settings
+/// when an output arrives), and an output with none still lands where Hyprland
+/// puts a new monitor, to the right of the panel.
 pub fn monitor_eval(name: &str, size: (u32, u32), fps: u32) -> String {
     format!(
-        "hl.monitor({{ output = \"{name}\", mode = \"{}\", position = \"auto-right\", scale = 1 }})",
+        "hl.monitor({{ output = \"{name}\", mode = \"{}\", scale = 1 }})",
         mode_string(size, fps)
     )
 }
@@ -1827,11 +1831,12 @@ echo ok
     }
 
     #[test]
-    fn monitor_eval_is_byte_identical_to_probe() {
-        // probe.py:872-874, rendered for AIRPLAY-1 at 1920x1080@60.
+    fn monitor_eval_sets_mode_and_scale_and_leaves_the_position_alone() {
+        // probe.py:872-874 minus its position, rendered for AIRPLAY-1 at
+        // 1920x1080@60.
         assert_eq!(
             monitor_eval("AIRPLAY-1", (1920, 1080), 60),
-            r#"hl.monitor({ output = "AIRPLAY-1", mode = "1920x1080@60", position = "auto-right", scale = 1 })"#
+            r#"hl.monitor({ output = "AIRPLAY-1", mode = "1920x1080@60", scale = 1 })"#
         );
     }
 
